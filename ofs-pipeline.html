@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OFS Pipeline — George Lopez</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0c0f;
+    --bg2: #0f1215;
+    --bg3: #151a1f;
+    --bg4: #1c2128;
+    --border: #1e2730;
+    --border2: #2a3440;
+    --text: #c9d1d9;
+    --text2: #8b949e;
+    --text3: #484f58;
+    --accent: #58a6ff;
+    --green: #3fb950;
+    --yellow: #d29922;
+    --red: #f85149;
+    --orange: #f0883e;
+    --purple: #bc8cff;
+    --teal: #39d353;
+    --font-mono: 'IBM Plex Mono', monospace;
+    --font-sans: 'IBM Plex Sans', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* HEADER */
+  .header {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .logo {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--accent);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .header-sep {
+    width: 1px;
+    height: 20px;
+    background: var(--border2);
+  }
+
+  .header-title {
+    font-size: 13px;
+    color: var(--text2);
+    font-weight: 400;
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .last-updated {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text3);
+  }
+
+  .btn {
+    background: var(--bg4);
+    border: 1px solid var(--border2);
+    color: var(--text);
+    padding: 5px 12px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-family: var(--font-sans);
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .btn:hover { background: var(--border2); border-color: var(--border2); }
+  .btn-primary { background: var(--accent); color: #000; border-color: var(--accent); font-weight: 500; }
+  .btn-primary:hover { background: #79b8ff; border-color: #79b8ff; }
+
+  /* STATS BAR */
+  .stats-bar {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    gap: 32px;
+  }
+
+  .stat {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+  }
+
+  .stat-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+  }
+
+  .stat-label { color: var(--text3); }
+  .stat-value { color: var(--text); font-weight: 500; font-family: var(--font-mono); }
+
+  /* BOARD */
+  .board-wrapper {
+    padding: 20px 24px;
+    overflow-x: auto;
+  }
+
+  .board {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(220px, 1fr));
+    gap: 12px;
+    min-width: 1400px;
+  }
+
+  .column {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    display: flex;
+    flex-direction: column;
+    min-height: 600px;
+  }
+
+  .column-header {
+    padding: 12px 14px 10px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--bg2);
+    border-radius: 6px 6px 0 0;
+    flex-shrink: 0;
+  }
+
+  .column-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text2);
+  }
+
+  .col-indicator {
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+  }
+
+  .col-hardware .col-indicator { background: var(--teal); }
+  .col-trial .col-indicator { background: var(--yellow); }
+  .col-onboarding .col-indicator { background: var(--purple); }
+  .col-active .col-indicator { background: var(--green); }
+  .col-atrisk .col-indicator { background: var(--red); }
+  .col-blocked .col-indicator { background: var(--text3); }
+
+  .col-count {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text3);
+    background: var(--bg4);
+    padding: 1px 7px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+  }
+
+  .column-body {
+    padding: 10px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  /* CLIENT CARD */
+  .client-card {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 12px;
+    cursor: pointer;
+    transition: all 0.15s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .client-card::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+  }
+
+  .col-hardware .client-card::before { background: var(--teal); }
+  .col-trial .client-card::before { background: var(--yellow); }
+  .col-onboarding .client-card::before { background: var(--purple); }
+  .col-active .client-card::before { background: var(--green); }
+  .col-atrisk .client-card::before { background: var(--red); }
+  .col-blocked .client-card::before { background: var(--text3); }
+
+  .client-card:hover {
+    border-color: var(--border2);
+    background: var(--bg4);
+    transform: translateY(-1px);
+  }
+
+  .client-card.dragging {
+    opacity: 0.5;
+    transform: rotate(1deg);
+  }
+
+  .card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 6px;
+  }
+
+  .client-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.3;
+  }
+
+  .client-sub {
+    font-size: 11px;
+    color: var(--text3);
+    margin-top: 1px;
+  }
+
+  .risk-badge {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    font-weight: 600;
+    padding: 2px 6px;
+    border-radius: 3px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    white-space: nowrap;
+    flex-shrink: 0;
+    margin-left: 6px;
+  }
+
+  .risk-high { background: rgba(248,81,73,0.15); color: var(--red); border: 1px solid rgba(248,81,73,0.3); }
+  .risk-medium { background: rgba(210,153,34,0.15); color: var(--yellow); border: 1px solid rgba(210,153,34,0.3); }
+  .risk-low { background: rgba(63,185,80,0.15); color: var(--green); border: 1px solid rgba(63,185,80,0.3); }
+  .risk-locked { background: rgba(88,166,255,0.1); color: var(--accent); border: 1px solid rgba(88,166,255,0.2); }
+
+  .card-note {
+    font-size: 11px;
+    color: var(--text2);
+    line-height: 1.5;
+    margin-bottom: 8px;
+    padding: 6px 8px;
+    background: var(--bg);
+    border-radius: 3px;
+    border-left: 2px solid var(--border2);
+  }
+
+  .card-action {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--text2);
+    line-height: 1.4;
+  }
+
+  .action-icon {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+    margin-top: 0px;
+    color: var(--accent);
+    font-size: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+  }
+
+  .contact-tag {
+    font-size: 10px;
+    color: var(--text3);
+    font-family: var(--font-mono);
+  }
+
+  .card-move-btn {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--text3);
+    padding: 2px 7px;
+    border-radius: 3px;
+    font-size: 10px;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: var(--font-sans);
+  }
+
+  .card-move-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(88,166,255,0.05);
+  }
+
+  /* DROP ZONE */
+  .drop-zone {
+    min-height: 60px;
+    border: 2px dashed transparent;
+    border-radius: 4px;
+    transition: all 0.2s;
+    margin-top: 4px;
+  }
+
+  .drop-zone.drag-over {
+    border-color: var(--accent);
+    background: rgba(88,166,255,0.05);
+  }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+
+  .modal-overlay.open {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  .modal {
+    background: var(--bg2);
+    border: 1px solid var(--border2);
+    border-radius: 8px;
+    width: 520px;
+    max-height: 85vh;
+    overflow-y: auto;
+    transform: translateY(8px);
+    transition: transform 0.2s;
+  }
+
+  .modal-overlay.open .modal { transform: translateY(0); }
+
+  .modal-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .modal-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .modal-close {
+    background: none;
+    border: none;
+    color: var(--text3);
+    font-size: 18px;
+    cursor: pointer;
+    padding: 0 4px;
+    line-height: 1;
+  }
+
+  .modal-close:hover { color: var(--text); }
+
+  .modal-body { padding: 20px; }
+
+  .field-group {
+    margin-bottom: 16px;
+  }
+
+  .field-label {
+    display: block;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text2);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 6px;
+  }
+
+  .field-input, .field-select, .field-textarea {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border2);
+    color: var(--text);
+    padding: 8px 10px;
+    border-radius: 4px;
+    font-size: 13px;
+    font-family: var(--font-sans);
+    transition: border-color 0.15s;
+    outline: none;
+  }
+
+  .field-input:focus, .field-select:focus, .field-textarea:focus {
+    border-color: var(--accent);
+  }
+
+  .field-select option { background: var(--bg2); }
+  .field-textarea { resize: vertical; min-height: 80px; line-height: 1.5; }
+
+  .modal-footer {
+    padding: 14px 20px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  /* STAGE SELECTOR IN MODAL */
+  .stage-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+
+  .stage-option {
+    background: var(--bg);
+    border: 1px solid var(--border2);
+    border-radius: 4px;
+    padding: 6px 4px;
+    text-align: center;
+    font-size: 10px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+    color: var(--text2);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .stage-option:hover { border-color: var(--accent); color: var(--accent); }
+  .stage-option.selected { border-color: var(--accent); background: rgba(88,166,255,0.1); color: var(--accent); }
+
+  /* ALERT STRIP */
+  .alert-strip {
+    background: rgba(248,81,73,0.08);
+    border-bottom: 1px solid rgba(248,81,73,0.2);
+    padding: 8px 24px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    color: var(--red);
+  }
+
+  .alert-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--red); animation: pulse 2s infinite; }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  /* TRIGGER BADGE on card */
+  .trigger-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 10px;
+    font-family: var(--font-mono);
+    color: var(--orange);
+    background: rgba(240,136,62,0.1);
+    border: 1px solid rgba(240,136,62,0.25);
+    padding: 2px 6px;
+    border-radius: 3px;
+    margin-top: 6px;
+  }
+
+  /* EMPTY STATE */
+  .empty-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 12px;
+    color: var(--text3);
+    font-size: 11px;
+    text-align: center;
+    gap: 6px;
+    border: 2px dashed var(--border);
+    border-radius: 4px;
+    margin: 4px 0;
+    opacity: 0.6;
+  }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--text3); }
+
+  /* TOOLTIP */
+  [data-tip] { position: relative; }
+  [data-tip]:hover::after {
+    content: attr(data-tip);
+    position: absolute;
+    bottom: calc(100% + 6px);
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--bg4);
+    border: 1px solid var(--border2);
+    color: var(--text);
+    font-size: 11px;
+    padding: 4px 8px;
+    border-radius: 4px;
+    white-space: nowrap;
+    z-index: 999;
+    pointer-events: none;
+  }
+
+  .add-client-btn {
+    width: 100%;
+    background: none;
+    border: 1px dashed var(--border2);
+    color: var(--text3);
+    padding: 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: var(--font-sans);
+    margin-top: 4px;
+  }
+
+  .add-client-btn:hover { border-color: var(--accent); color: var(--accent); background: rgba(88,166,255,0.04); }
+
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-left">
+    <span class="logo">OFS Pipeline</span>
+    <div class="header-sep"></div>
+    <span class="header-title">George Lopez — North America</span>
+  </div>
+  <div class="header-right">
+    <span class="last-updated" id="lastUpdated">—</span>
+    <button class="btn btn-primary" onclick="openAddModal()">+ Add Client</button>
+  </div>
+</div>
+
+<div class="alert-strip" id="alertStrip" style="display:none">
+  <div class="alert-dot"></div>
+  <span id="alertText"></span>
+</div>
+
+<div class="stats-bar">
+  <div class="stat">
+    <div class="stat-dot" style="background:var(--text2)"></div>
+    <span class="stat-label">Total</span>
+    <span class="stat-value" id="statTotal">0</span>
+  </div>
+  <div class="stat">
+    <div class="stat-dot" style="background:var(--teal)"></div>
+    <span class="stat-label">HW & Config</span>
+    <span class="stat-value" id="statHardware">0</span>
+  </div>
+  <div class="stat">
+    <div class="stat-dot" style="background:var(--yellow)"></div>
+    <span class="stat-label">Trial</span>
+    <span class="stat-value" id="statTrial">0</span>
+  </div>
+  <div class="stat">
+    <div class="stat-dot" style="background:var(--green)"></div>
+    <span class="stat-label">Active</span>
+    <span class="stat-value" id="statActive">0</span>
+  </div>
+  <div class="stat">
+    <div class="stat-dot" style="background:var(--red)"></div>
+    <span class="stat-label">At Risk</span>
+    <span class="stat-value" id="statRisk">0</span>
+  </div>
+  <div class="stat">
+    <div class="stat-dot" style="background:var(--text3)"></div>
+    <span class="stat-label">Blocked</span>
+    <span class="stat-value" id="statBlocked">0</span>
+  </div>
+</div>
+
+<div class="board-wrapper">
+  <div class="board">
+    <div class="column col-hardware" id="col-hardware" ondragover="dragOver(event)" ondrop="drop(event,'hardware')">
+      <div class="column-header">
+        <div class="column-title"><div class="col-indicator"></div>Hardware & Config</div>
+        <span class="col-count" id="count-hardware">0</span>
+      </div>
+      <div class="column-body" id="body-hardware"></div>
+    </div>
+    <div class="column col-trial" id="col-trial" ondragover="dragOver(event)" ondrop="drop(event,'trial')">
+      <div class="column-header">
+        <div class="column-title"><div class="col-indicator"></div>Trial</div>
+        <span class="col-count" id="count-trial">0</span>
+      </div>
+      <div class="column-body" id="body-trial"></div>
+    </div>
+    <div class="column col-onboarding" id="col-onboarding" ondragover="dragOver(event)" ondrop="drop(event,'onboarding')">
+      <div class="column-header">
+        <div class="column-title"><div class="col-indicator"></div>Onboarding</div>
+        <span class="col-count" id="count-onboarding">0</span>
+      </div>
+      <div class="column-body" id="body-onboarding"></div>
+    </div>
+    <div class="column col-active" id="col-active" ondragover="dragOver(event)" ondrop="drop(event,'active')">
+      <div class="column-header">
+        <div class="column-title"><div class="col-indicator"></div>Active</div>
+        <span class="col-count" id="count-active">0</span>
+      </div>
+      <div class="column-body" id="body-active"></div>
+    </div>
+    <div class="column col-atrisk" id="col-atrisk" ondragover="dragOver(event)" ondrop="drop(event,'atrisk')">
+      <div class="column-header">
+        <div class="column-title"><div class="col-indicator"></div>At Risk</div>
+        <span class="col-count" id="count-atrisk">0</span>
+      </div>
+      <div class="column-body" id="body-atrisk"></div>
+    </div>
+    <div class="column col-blocked" id="col-blocked" ondragover="dragOver(event)" ondrop="drop(event,'blocked')">
+      <div class="column-header">
+        <div class="column-title"><div class="col-indicator"></div>Blocked / PO</div>
+        <span class="col-count" id="count-blocked">0</span>
+      </div>
+      <div class="column-body" id="body-blocked"></div>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT/ADD MODAL -->
+<div class="modal-overlay" id="modal" onclick="closeModalOutside(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="modalTitle">Edit Client</span>
+      <button class="modal-close" onclick="closeModal()">×</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="editId">
+      <div class="field-group">
+        <label class="field-label">Client Name</label>
+        <input class="field-input" id="editName" placeholder="e.g. Rocky Mountain Brewing">
+      </div>
+      <div class="field-group">
+        <label class="field-label">Sub-label / Site</label>
+        <input class="field-input" id="editSub" placeholder="e.g. RMBW — Denver">
+      </div>
+      <div class="field-group">
+        <label class="field-label">Contact</label>
+        <input class="field-input" id="editContact" placeholder="e.g. Jake Merrick">
+      </div>
+      <div class="field-group">
+        <label class="field-label">Stage</label>
+        <div class="stage-grid">
+          <div class="stage-option" data-stage="hardware" onclick="selectStage('hardware')">HW & Config</div>
+          <div class="stage-option" data-stage="trial" onclick="selectStage('trial')">Trial</div>
+          <div class="stage-option" data-stage="onboarding" onclick="selectStage('onboarding')">Onboarding</div>
+          <div class="stage-option" data-stage="active" onclick="selectStage('active')">Active</div>
+          <div class="stage-option" data-stage="atrisk" onclick="selectStage('atrisk')">At Risk</div>
+          <div class="stage-option" data-stage="blocked" onclick="selectStage('blocked')">Blocked</div>
+        </div>
+      </div>
+      <div class="field-group">
+        <label class="field-label">Risk Level</label>
+        <select class="field-select" id="editRisk">
+          <option value="low">Low</option>
+          <option value="medium">Medium</option>
+          <option value="high">High</option>
+          <option value="locked">Curated / Locked</option>
+        </select>
+      </div>
+      <div class="field-group">
+        <label class="field-label">Latest Status Note</label>
+        <textarea class="field-textarea" id="editNote" placeholder="Brief note on current situation..."></textarea>
+      </div>
+      <div class="field-group">
+        <label class="field-label">Next Action</label>
+        <textarea class="field-textarea" id="editAction" placeholder="What needs to happen next..." style="min-height:60px"></textarea>
+      </div>
+      <div class="field-group">
+        <label class="field-label">Trigger / Deadline</label>
+        <input class="field-input" id="editTrigger" placeholder="e.g. No update by midday Apr 10 → reach out">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveClient()">Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const STAGES = ['hardware','trial','onboarding','active','atrisk','blocked'];
+let clients = [];
+let editingId = null;
+let dragId = null;
+let selectedStage = 'trial';
+
+const DEFAULT_CLIENTS = [
+  {
+    id:'rmbw', name:'Rocky Mountain Brewing', sub:'RMBW — Denver', contact:'Jake Merrick',
+    stage:'hardware', risk:'high',
+    note:'Hardware install stuck 6+ weeks. 2nd PLC not visible post internet provider change. Client SMS Apr 9 — testing today/tomorrow.',
+    action:'If no update by midday Apr 10 → reach out to Jake.',
+    trigger:'⚡ Midday Apr 10 deadline'
+  },
+  {
+    id:'virox', name:'Virox Technologies', sub:'5-line deployment', contact:'Gagandip (Gagan)',
+    stage:'trial', risk:'medium',
+    note:'Quote sent Apr 9. ADAM-6251 PLC covers all 5 lines, costs reduced ~40%. Gagan OOO for big internal presentation.',
+    action:'Reconnect ~Apr 23. Don\'t push before then.',
+    trigger:'📅 Reconnect Apr 23'
+  },
+  {
+    id:'nonnis', name:"Nonni's Ferndale", sub:'Active — slow adopter', contact:'Unknown',
+    stage:'atrisk', risk:'high',
+    note:'Slow adopter. CASE-18017 (New MPs) + CASE-17986 (Stuck in Setup) both returned to Waiting for Support.',
+    action:'Weekly check-in only. Respond to both open cases this week.',
+    trigger:''
+  },
+  {
+    id:'covington', name:'Tootsie / Covington', sub:'OFS Flow upsell', contact:'TBD',
+    stage:'active', risk:'low',
+    note:'Existing long-term client. Exploring OFS Flow + Monitor Points add-on. Follow-up sent Apr 6, no reply.',
+    action:'Next gentle check-in ~Apr 20. Never push.',
+    trigger:'📅 ~Apr 20 check-in'
+  },
+  {
+    id:'delavan', name:'Tootsie / Delavan', sub:'New deployment', contact:'Tootsie team',
+    stage:'blocked', risk:'low',
+    note:'Waiting on PO from client before deployment can begin.',
+    action:'No action until PO arrives.',
+    trigger:''
+  },
+  {
+    id:'chicago', name:'Tootsie / Chicago', sub:'New deployment', contact:'Tootsie team',
+    stage:'blocked', risk:'low',
+    note:'Waiting on PO from client before deployment can begin.',
+    action:'No action until PO arrives.',
+    trigger:''
+  },
+  {
+    id:'cambridge', name:'Tootsie / Cambridge', sub:'New deployment — OPS-2532', contact:'Tootsie team',
+    stage:'blocked', risk:'low',
+    note:'Waiting on PO from client. Jira OPS-2532 due Apr 10.',
+    action:'No action until PO arrives. Monitor for PO.',
+    trigger:'📋 OPS-2532 due Apr 10'
+  },
+  {
+    id:'lakeside', name:'Lakeside', sub:'BIGGEST CLIENT EVER 🔒', contact:'Kirk, Jonathan, Tanga Lamma',
+    stage:'active', risk:'locked',
+    note:'Deep API + PLC technical engagement. Weekly follow-ups. Active: OPS-2543 (Binding Line 1), CASE-18308 (API Drilldown).',
+    action:'CURATED — always ask George before reading or drafting Lakeside emails.',
+    trigger:''
+  },
+  {
+    id:'cwerks', name:'Creative Werks', sub:'Multi-site — Brummel', contact:'Alexander Saenz, Mariana Delgado',
+    stage:'onboarding', risk:'low',
+    note:'Brummel new line in progress (OPS-2521). Sensor double-counting issue being resolved via Teams. Operator training complete.',
+    action:'Monitor sensor issue via Teams. Email for formal updates only.',
+    trigger:''
+  },
+  {
+    id:'compana', name:'Compana Pet Brands', sub:'Omaha — all lines healthy', contact:'Sarah Clark',
+    stage:'active', risk:'low',
+    note:'PLC remaps complete. All lines running well.',
+    action:'Low touch — monitor only.',
+    trigger:''
+  },
+  {
+    id:'schoeps', name:'Schoeps / Brothers', sub:'7 lines — mapping pending', contact:'Kimberly',
+    stage:'active', risk:'low',
+    note:'7 lines confirmed. Waiting on OPS internal team to confirm new line mapping. Ticket reopened.',
+    action:'Internal blocker only — follow up with OPS team.',
+    trigger:''
+  },
+  {
+    id:'givaudan', name:'Givaudan NOAM', sub:'Monthly health checks', contact:'Lajos',
+    stage:'active', risk:'low',
+    note:'Monthly health check reports running well. March 2026 report sent and well received.',
+    action:'Next report ~end of April.',
+    trigger:'📅 Health report end of April'
+  },
+  {
+    id:'impact', name:'Impact Beverages', sub:'Line 2 — trigger issue', contact:'Unknown',
+    stage:'active', risk:'medium',
+    note:'Setup expiry trigger not firing on Line 2. CASE-18367 open. John Gonzaga responded Apr 8.',
+    action:'Monitor — check resolution by end of week.',
+    trigger:'⚠️ Resolve by end of week'
+  }
+];
+
+// STORAGE
+function save() {
+  try {
+    localStorage.setItem('ofs_clients', JSON.stringify(clients));
+    localStorage.setItem('ofs_updated', new Date().toISOString());
+  } catch(e) {}
+  updateLastUpdated();
+}
+
+function load() {
+  try {
+    const version = localStorage.getItem('ofs_version');
+    const stored = localStorage.getItem('ofs_clients');
+    if (stored && version === '2') {
+      clients = JSON.parse(stored);
+    } else {
+      clients = DEFAULT_CLIENTS.map(c => ({...c}));
+      localStorage.setItem('ofs_version', '2');
+      save();
+    }
+  } catch(e) {
+    clients = DEFAULT_CLIENTS.map(c => ({...c}));
+  }
+}
+
+function updateLastUpdated() {
+  try {
+    const d = new Date(localStorage.getItem('ofs_updated') || Date.now());
+    document.getElementById('lastUpdated').textContent = 'Updated ' + d.toLocaleDateString('en-US',{month:'short',day:'numeric'}) + ' ' + d.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});
+  } catch(e) {}
+}
+
+// RENDER
+function render() {
+  STAGES.forEach(stage => {
+    const body = document.getElementById('body-' + stage);
+    const count = document.getElementById('count-' + stage);
+    const stageClients = clients.filter(c => c.stage === stage);
+    count.textContent = stageClients.length;
+    body.innerHTML = '';
+
+    if (stageClients.length === 0) {
+      body.innerHTML = '<div class="empty-col"><span>No clients</span></div>';
+      return;
+    }
+
+    stageClients.forEach(c => {
+      const card = document.createElement('div');
+      card.className = 'client-card';
+      card.draggable = true;
+      card.dataset.id = c.id;
+      card.addEventListener('dragstart', e => { dragId = c.id; card.classList.add('dragging'); });
+      card.addEventListener('dragend', e => { card.classList.remove('dragging'); });
+
+      const riskLabel = { high:'HIGH', medium:'MED', low:'LOW', locked:'🔒' }[c.risk] || 'LOW';
+      const riskClass = 'risk-' + (c.risk || 'low');
+
+      card.innerHTML = `
+        <div class="card-top">
+          <div>
+            <div class="client-name">${c.name}</div>
+            ${c.sub ? `<div class="client-sub">${c.sub}</div>` : ''}
+          </div>
+          <span class="risk-badge ${riskClass}">${riskLabel}</span>
+        </div>
+        <div class="card-note">${c.note || '—'}</div>
+        <div class="card-action">
+          <div class="action-icon">→</div>
+          <span>${c.action || '—'}</span>
+        </div>
+        ${c.trigger ? `<div class="trigger-tag">⚡ ${c.trigger}</div>` : ''}
+        <div class="card-footer">
+          <span class="contact-tag">${c.contact || '—'}</span>
+          <button class="card-move-btn" onclick="openEditModal('${c.id}')">Edit</button>
+        </div>
+      `;
+      body.appendChild(card);
+    });
+  });
+
+  updateStats();
+  checkAlerts();
+}
+
+function updateStats() {
+  document.getElementById('statTotal').textContent = clients.length;
+  document.getElementById('statHardware').textContent = clients.filter(c => c.stage === 'hardware').length;
+  document.getElementById('statTrial').textContent = clients.filter(c => c.stage === 'trial').length;
+  document.getElementById('statActive').textContent = clients.filter(c => c.stage === 'active').length;
+  document.getElementById('statRisk').textContent = clients.filter(c => c.stage === 'atrisk').length;
+  document.getElementById('statBlocked').textContent = clients.filter(c => c.stage === 'blocked').length;
+}
+
+function checkAlerts() {
+  const urgent = clients.filter(c => c.trigger && c.trigger.toLowerCase().includes('today'));
+  const strip = document.getElementById('alertStrip');
+  if (urgent.length > 0) {
+    strip.style.display = 'flex';
+    document.getElementById('alertText').textContent = `${urgent.length} client${urgent.length > 1 ? 's' : ''} with triggers due today: ${urgent.map(c => c.name).join(', ')}`;
+  } else {
+    strip.style.display = 'none';
+  }
+}
+
+// DRAG & DROP
+function dragOver(e) {
+  e.preventDefault();
+  e.currentTarget.classList.add('drag-over');
+}
+
+document.querySelectorAll('.column').forEach(col => {
+  col.addEventListener('dragleave', e => { col.classList.remove('drag-over'); });
+});
+
+function drop(e, stage) {
+  e.preventDefault();
+  document.querySelectorAll('.column').forEach(c => c.classList.remove('drag-over'));
+  if (!dragId) return;
+  const client = clients.find(c => c.id === dragId);
+  if (client) { client.stage = stage; save(); render(); }
+  dragId = null;
+}
+
+// MODAL
+function openAddModal() {
+  editingId = null;
+  document.getElementById('modalTitle').textContent = 'Add Client';
+  document.getElementById('editId').value = '';
+  document.getElementById('editName').value = '';
+  document.getElementById('editSub').value = '';
+  document.getElementById('editContact').value = '';
+  document.getElementById('editNote').value = '';
+  document.getElementById('editAction').value = '';
+  document.getElementById('editTrigger').value = '';
+  document.getElementById('editRisk').value = 'low';
+  selectStage('trial');
+  document.getElementById('modal').classList.add('open');
+}
+
+function openEditModal(id) {
+  const c = clients.find(x => x.id === id);
+  if (!c) return;
+  editingId = id;
+  document.getElementById('modalTitle').textContent = 'Edit — ' + c.name;
+  document.getElementById('editId').value = c.id;
+  document.getElementById('editName').value = c.name;
+  document.getElementById('editSub').value = c.sub || '';
+  document.getElementById('editContact').value = c.contact || '';
+  document.getElementById('editNote').value = c.note || '';
+  document.getElementById('editAction').value = c.action || '';
+  document.getElementById('editTrigger').value = c.trigger || '';
+  document.getElementById('editRisk').value = c.risk || 'low';
+  selectStage(c.stage);
+  document.getElementById('modal').classList.add('open');
+}
+
+function closeModal() { document.getElementById('modal').classList.remove('open'); }
+function closeModalOutside(e) { if (e.target.id === 'modal') closeModal(); }
+
+function selectStage(stage) {
+  selectedStage = stage;
+  document.querySelectorAll('.stage-option').forEach(el => {
+    el.classList.toggle('selected', el.dataset.stage === stage);
+  });
+}
+
+function saveClient() {
+  const name = document.getElementById('editName').value.trim();
+  if (!name) { document.getElementById('editName').focus(); return; }
+
+  if (editingId) {
+    const c = clients.find(x => x.id === editingId);
+    if (c) {
+      c.name = name;
+      c.sub = document.getElementById('editSub').value.trim();
+      c.contact = document.getElementById('editContact').value.trim();
+      c.note = document.getElementById('editNote').value.trim();
+      c.action = document.getElementById('editAction').value.trim();
+      c.trigger = document.getElementById('editTrigger').value.trim();
+      c.risk = document.getElementById('editRisk').value;
+      c.stage = selectedStage;
+    }
+  } else {
+    const newClient = {
+      id: 'c_' + Date.now(),
+      name,
+      sub: document.getElementById('editSub').value.trim(),
+      contact: document.getElementById('editContact').value.trim(),
+      stage: selectedStage,
+      risk: document.getElementById('editRisk').value,
+      note: document.getElementById('editNote').value.trim(),
+      action: document.getElementById('editAction').value.trim(),
+      trigger: document.getElementById('editTrigger').value.trim()
+    };
+    clients.push(newClient);
+  }
+
+  save();
+  render();
+  closeModal();
+}
+
+// EXPOSE for Claude to update programmatically
+window.ofsUpdateClient = function(id, updates) {
+  const c = clients.find(x => x.id === id);
+  if (!c) return false;
+  Object.assign(c, updates);
+  save();
+  render();
+  return true;
+};
+
+window.ofsGetClients = function() { return clients; };
+
+window.ofsAddClient = function(clientData) {
+  const newClient = { id: 'c_' + Date.now(), ...clientData };
+  clients.push(newClient);
+  save();
+  render();
+  return newClient.id;
+};
+
+// INIT
+load();
+render();
+updateLastUpdated();
+</script>
+</body>
+</html>
